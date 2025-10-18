@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推免信息查询 - 研途导航</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: #F8F9FC;
+            min-height: 100vh;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .card-shadow:hover {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link {
+            color: #6B7280;
+            transition: color 0.2s;
+        }
+        
+        .nav-link:hover {
+            color: #5B6FED;
+        }
+        
+        .nav-link.active {
+            color: #5B6FED;
+            font-weight: 600;
+        }
+        
+        .top-nav {
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        
+        .theme-primary {
+            color: #5B6FED;
+        }
+        
+        .theme-bg-primary {
+            background: #5B6FED;
+        }
+        
+        .btn-primary {
+            background: #5B6FED;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #4A5FDC;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(91, 111, 237, 0.3);
+        }
+        
+        /* 标签页样式 */
+        .tab-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            color: #6B7280;
+            font-weight: 500;
+        }
+        
+        .tab-item:hover {
+            background: #F0F2FF;
+            color: #5B6FED;
+        }
+        
+        .tab-item.active {
+            background: #5B6FED;
+            color: white;
+            box-shadow: 0 4px 12px rgba(91, 111, 237, 0.3);
+        }
+        
+        /* 筛选标签 */
+        .filter-tag {
+            padding: 10px 20px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: #6B7280;
+            font-weight: 500;
+        }
+        
+        .filter-tag:hover {
+            border-color: #5B6FED;
+            background: #F0F2FF;
+            color: #5B6FED;
+        }
+        
+        .filter-tag.active {
+            border-color: #5B6FED;
+            background: #5B6FED;
+            color: white;
+        }
+        
+        /* 信息卡片 */
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            border-color: #5B6FED;
+            box-shadow: 0 8px 32px rgba(91, 111, 237, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl theme-bg-primary flex items-center justify-center shadow-sm">
+                            <i class="fas fa-route text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-xl font-bold text-gray-900">研途导航</div>
+                            <div class="text-xs text-gray-400">Graduate Journey</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 导航菜单 -->
+                    <div class="flex items-center gap-8 text-sm">
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-newspaper mr-1"></i>
+                            资讯中心
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-robot mr-1"></i>
+                            AI助手
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-users mr-1"></i>
+                            导师社区
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-circle mr-1"></i>
+                            个人中心
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 右侧功能区 -->
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" 
+                               placeholder="搜索推免信息、院校..." 
+                               class="w-64 px-4 py-2 pl-10 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-300 focus:bg-white transition-all">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    </div>
+                    
+                    <button class="relative w-10 h-10 rounded-xl hover:bg-gray-50 flex items-center justify-center transition-all">
+                        <i class="far fa-bell text-gray-600 text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" 
+                             class="w-10 h-10 rounded-xl object-cover border-2 border-gray-100" alt="用户头像">
+                        <div class="text-sm">
+                            <div class="font-semibold text-gray-900">张同学</div>
+                            <div class="text-xs text-gray-500">普通会员</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 py-12">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-900 mb-3">推免信息查询</h1>
+            <p class="text-gray-600 text-lg">精准匹配，助力你的升学之路</p>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="max-w-7xl mx-auto px-8 py-8">
+        <!-- 标签页导航 -->
+        <div class="bg-white rounded-2xl p-2 card-shadow mb-8 inline-flex gap-2">
+            <div class="tab-item active">
+                <i class="fas fa-list mr-2"></i>
+                全部
+            </div>
+            <div class="tab-item">
+                <i class="fas fa-star mr-2"></i>
+                最专业
+            </div>
+            <div class="tab-item">
+                <i class="fas fa-users mr-2"></i>
+                招生名额
+            </div>
+            <div class="tab-item">
+                <i class="fas fa-user-graduate mr-2"></i>
+                在读成员
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-8">
+            <!-- 左侧筛选区 -->
+            <div class="col-span-3">
+                <div class="bg-white rounded-3xl p-6 card-shadow sticky top-24">
+                    <h3 class="font-bold text-gray-900 text-lg mb-6 flex items-center gap-2">
+                        <i class="fas fa-filter theme-primary"></i>
+                        筛选条件
+                    </h3>
+
+                    <!-- 学校类型 -->
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-900 mb-3 text-sm">学校类型</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="filter-tag active">全部</div>
+                            <div class="filter-tag">985工程</div>
+                            <div class="filter-tag">211工程</div>
+                            <div class="filter-tag">双一流</div>
+                            <div class="filter-tag">普通院校</div>
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-gray-200 my-6"></div>
+
+                    <!-- 申请方向 -->
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-900 mb-3 text-sm">申请方向</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="filter-tag">商科</div>
+                            <div class="filter-tag">工科</div>
+                            <div class="filter-tag">理科</div>
+                            <div class="filter-tag">文科</div>
+                            <div class="filter-tag">医学</div>
+                            <div class="filter-tag">艺术</div>
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-gray-200 my-6"></div>
+
+                    <!-- 地区选择 -->
+                    <div class="mb-6">
+                        <h4 class="font-semibold text-gray-900 mb-3 text-sm">目标地区</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="filter-tag">北京</div>
+                            <div class="filter-tag">上海</div>
+                            <div class="filter-tag">广州</div>
+                            <div class="filter-tag">深圳</div>
+                            <div class="filter-tag">杭州</div>
+                            <div class="filter-tag">南京</div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all">
+                        <i class="fas fa-redo mr-2"></i>
+                        重置筛选
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧信息列表 -->
+            <div class="col-span-9 space-y-4">
+                <!-- 排序和结果统计 -->
+                <div class="flex items-center justify-between mb-6">
+                    <div class="text-gray-600">
+                        共找到 <span class="font-bold theme-primary text-lg">328</span> 条推免信息
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-600">排序方式：</span>
+                        <select class="px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-400">
+                            <option>最新发布</option>
+                            <option>最多浏览</option>
+                            <option>即将截止</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 信息卡片列表 -->
+                <div class="info-card animate-fade-in">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">清华大学</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-semibold">计算机科学</span>
+                                <span class="px-2 py-1 bg-red-50 text-red-600 rounded text-xs font-semibold">
+                                    <i class="fas fa-fire mr-1"></i>热门
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">关于清华大学计算机系2025年接收外校推免研究生的通知</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-3">
+                                清华大学计算机科学与技术系热忱欢迎全国各高校优秀应届本科毕业生申请推荐免试攻读我系2025级硕士研究生。我系拥有计算机科学与技术、软件工程两个一级学科，均为国家重点学科...
+                            </p>
+                            <div class="flex items-center gap-6 text-sm text-gray-500">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar theme-primary"></i>
+                                    <span>发布时间：2025-03-15</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-clock theme-primary"></i>
+                                    <span>申请截止：2025-09-15</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-eye theme-primary"></i>
+                                    <span>浏览：3,247</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="ml-6 px-6 py-3 btn-primary text-white rounded-xl font-semibold flex items-center gap-2">
+                            查看详情
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-card animate-fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-semibold">北京大学</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-lg text-sm font-semibold">数据科学</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">北京大学前沿交叉学科研究院2025年推免生招生简章</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-3">
+                                北京大学前沿交叉学科研究院是北京大学为适应学科发展趋势，推进学科交叉融合，于2006年成立的校级科研教学机构。研究院现有数据科学、生物医学工程等多个交叉学科方向...
+                            </p>
+                            <div class="flex items-center gap-6 text-sm text-gray-500">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar theme-primary"></i>
+                                    <span>发布时间：2025-03-12</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-clock theme-primary"></i>
+                                    <span>申请截止：2025-09-10</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-eye theme-primary"></i>
+                                    <span>浏览：2,891</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="ml-6 px-6 py-3 btn-primary text-white rounded-xl font-semibold flex items-center gap-2">
+                            查看详情
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-card animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-pink-100 text-pink-700 rounded-lg text-sm font-semibold">复旦大学</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-lg text-sm font-semibold">金融学</span>
+                                <span class="px-2 py-1 bg-yellow-50 text-yellow-700 rounded text-xs font-semibold">
+                                    <i class="fas fa-star mr-1"></i>推荐
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">复旦大学经济学院2025年推荐免试研究生招生办法</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-3">
+                                复旦大学经济学院欢迎全国各高校优秀应届本科毕业生申请推荐免试攻读我院硕士研究生。学院设有理论经济学、应用经济学两个一级学科博士点，金融学、国际贸易学等多个专业...
+                            </p>
+                            <div class="flex items-center gap-6 text-sm text-gray-500">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar theme-primary"></i>
+                                    <span>发布时间：2025-03-10</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-clock theme-primary"></i>
+                                    <span>申请截止：2025-09-08</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-eye theme-primary"></i>
+                                    <span>浏览：4,156</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="ml-6 px-6 py-3 btn-primary text-white rounded-xl font-semibold flex items-center gap-2">
+                            查看详情
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-card animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-lg text-sm font-semibold">上海交通大学</span>
+                                <span class="px-3 py-1 bg-cyan-100 text-cyan-700 rounded-lg text-sm font-semibold">电子工程</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">上海交通大学电子信息与电气工程学院推免生接收办法</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-3">
+                                上海交通大学电子信息与电气工程学院是国内最早建立的电气工程学科之一，拥有电气工程、电子科学与技术、信息与通信工程等多个国家重点学科，欢迎优秀学子申请...
+                            </p>
+                            <div class="flex items-center gap-6 text-sm text-gray-500">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar theme-primary"></i>
+                                    <span>发布时间：2025-03-08</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-clock theme-primary"></i>
+                                    <span>申请截止：2025-09-12</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-eye theme-primary"></i>
+                                    <span>浏览：2,634</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="ml-6 px-6 py-3 btn-primary text-white rounded-xl font-semibold flex items-center gap-2">
+                            查看详情
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-card animate-fade-in" style="animation-delay: 0.4s;">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-violet-100 text-violet-700 rounded-lg text-sm font-semibold">浙江大学</span>
+                                <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-semibold">人工智能</span>
+                                <span class="px-2 py-1 bg-red-50 text-red-600 rounded text-xs font-semibold">
+                                    <i class="fas fa-fire mr-1"></i>热门
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">浙江大学人工智能研究所2025年推免研究生招生通知</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-3">
+                                浙江大学人工智能研究所是国内领先的AI研究机构，拥有机器学习、计算机视觉、自然语言处理等多个研究方向。研究所师资力量雄厚，科研成果丰硕，欢迎有志于AI研究的同学申请...
+                            </p>
+                            <div class="flex items-center gap-6 text-sm text-gray-500">
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-calendar theme-primary"></i>
+                                    <span>发布时间：2025-03-06</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-clock theme-primary"></i>
+                                    <span>申请截止：2025-09-20</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="far fa-eye theme-primary"></i>
+                                    <span>浏览：5,892</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="ml-6 px-6 py-3 btn-primary text-white rounded-xl font-semibold flex items-center gap-2">
+                            查看详情
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分页 -->
+                <div class="flex items-center justify-center gap-2 mt-8 pt-8 border-t border-gray-200">
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all flex items-center justify-center">
+                        <i class="fas fa-chevron-left text-gray-600"></i>
+                    </button>
+                    <button class="w-10 h-10 rounded-xl bg-blue-600 text-white font-semibold">1</button>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all">2</button>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all">3</button>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all">4</button>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all">5</button>
+                    <span class="text-gray-400 px-2">...</span>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all">32</button>
+                    <button class="w-10 h-10 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all flex items-center justify-center">
+                        <i class="fas fa-chevron-right text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部帮助区域 -->
+    <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-white py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <h3 class="text-2xl font-bold mb-3">专业的升学信息平台，陪伴你的研究生之路</h3>
+            <p class="text-gray-400 mb-6">有任何疑问？随时联系我们的客服团队</p>
+            <div class="flex items-center justify-center gap-6">
+                <button class="px-6 py-3 bg-white text-gray-900 rounded-xl font-semibold hover:bg-gray-100 transition-all">
+                    <i class="fas fa-headset mr-2"></i>
+                    在线客服
+                </button>
+                <button class="px-6 py-3 border-2 border-white text-white rounded-xl font-semibold hover:bg-white hover:text-gray-900 transition-all">
+                    <i class="fas fa-phone mr-2"></i>
+                    联系我们
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 标签页切换
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 筛选标签切换
+        document.querySelectorAll('.filter-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                const parent = this.parentElement;
+                parent.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 查看详情按钮
+        document.querySelectorAll('.info-card button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('跳转到详情页面...');
+            });
+        });
+    </script>
+</body>
+</html>
